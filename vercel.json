@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "hnd1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/event-review-emails",
+      "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/psc-vacancies",
+      "schedule": "0 4 * * *"
+    }
+  ]
+}

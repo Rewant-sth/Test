@@ -1,0 +1,561 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --accent: #c81432;
+  --accent-hover: #ad1129;
+  --accent-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans: var(--font-geist-sans);
+  /* A system stack rather than a webfont: the only `font-mono` in the app is the raw-HTML
+     textarea in the admin blog editor, so shipping one for every visitor bought nothing. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --accent: #e63b57;
+    --accent-hover: #ef5770;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
+/* Drifting colour blobs behind the featured-event bar. Three separate keyframe sets with
+   different durations, rather than one animation reused: on a shared timeline the blobs
+   move in lockstep and the eye reads them as a single sliding sheet instead of depth.
+   Long, slow, and eased so the motion stays at the edge of attention — the bar sits above
+   the hero, and anything faster competes with the copy for it. */
+@keyframes blob-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, -18%, 0) scale(1.18);
+  }
+}
+@keyframes blob-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(-10%, 14%, 0) scale(0.92);
+  }
+}
+@keyframes blob-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+  }
+  50% {
+    transform: translate3d(6%, 20%, 0) scale(1.22);
+  }
+}
+.animate-blob-a {
+  animation: blob-drift-a 19s ease-in-out infinite;
+}
+.animate-blob-b {
+  animation: blob-drift-b 25s ease-in-out infinite;
+}
+.animate-blob-c {
+  animation: blob-drift-c 31s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob-a,
+  .animate-blob-b,
+  .animate-blob-c {
+    animation: none;
+  }
+}
+
+/* Attention cues on the featured-event bar. Deliberately a pulse rather than a literal
+   on/off blink: blinking content is hostile to read past, and WCAG 2.3.1 caps flashing at
+   three times a second — this is a ~1.6s ease, so it draws the eye without ever becoming
+   the thing you are fighting. Both stop under prefers-reduced-motion. */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  50% {
+    opacity: 0.1;
+    transform: scale(0.5);
+  }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1.1s ease-in-out infinite;
+}
+
+/* An expanding ring that fades out, so the button reads as the target of the bar. The
+   spread animates on box-shadow rather than a pseudo-element: it costs no layout and
+   cannot be clipped by the bar's overflow-hidden. */
+@keyframes cta-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accent) 90%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  45% {
+    transform: scale(1.05);
+  }
+  70% {
+    box-shadow:
+      0 0 0 16px color-mix(in srgb, var(--accent) 0%, transparent),
+      0 0 0 26px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.animate-cta-pulse {
+  animation: cta-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-dot,
+  .animate-cta-pulse {
+    animation: none;
+  }
+}
+
+@keyframes skyline-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-2%);
+  }
+}
+.animate-skyline-drift {
+  animation: skyline-drift 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-skyline-drift {
+    animation: none;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* The native select chevron is small, sits tight against the right edge, and its size
+   cannot be styled. We suppress it and paint our own, larger, with room around it —
+   the matching right padding lives in `selectClass` in src/lib/ui.ts. */
+.select-field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1.25rem 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .select-field {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+
+/* ---------------------------------------------------------------------------------------
+   Roadmap path.
+
+   The look is roadmap.sh's: nodes as stickers — flat fill, hard border, a solid offset
+   shadow with no blur — strung along a dashed spine, with topics branching left and right.
+   What is *not* borrowed is the canvas. roadmap.sh positions every node by hand and pans
+   and zooms; here the same picture is drawn with ordinary flow layout, so it collapses to
+   one readable column on a phone and a screen reader still walks an ordered list.
+
+   The spine and the branch connectors are pseudo-elements because they are decoration:
+   nothing in the markup should exist just to draw a line. */
+
+/* Positioned, and above the spine. Without this the node is statically positioned while the
+   spine is an absolutely positioned pseudo-element, so the line paints last and runs straight
+   through the middle of every card it passes. */
+.roadmap-node {
+  position: relative;
+  z-index: 1;
+  border: 2px solid #18181b;
+  box-shadow: 4px 4px 0 0 #18181b;
+}
+
+.roadmap-node--flat {
+  box-shadow: 2px 2px 0 0 #18181b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .roadmap-node {
+    border-color: #52525b;
+    box-shadow: 4px 4px 0 0 #27272a;
+  }
+  .roadmap-node--flat {
+    box-shadow: 2px 2px 0 0 #27272a;
+  }
+}
+
+/* The spine only exists where there is room for topics either side of it. Below md the
+   path is a single column and a centre line would run through the middle of every card. */
+@media (width >= 48rem) {
+  .roadmap-spine {
+    position: relative;
+  }
+
+  .roadmap-spine::before {
+    content: '';
+    position: absolute;
+    /* Starts and stops inside the first and last node rather than at the edges of the list,
+       so the path does not appear to trail off into nothing at either end. */
+    top: 2rem;
+    bottom: 2rem;
+    left: 50%;
+    z-index: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: rgb(0 0 0 / 0.16);
+  }
+
+  /* Branch connectors: a rounded elbow that leaves the spine, turns, and runs into the side
+     of the node.
+
+     The first version was a dashed horizontal stub meeting a dashed vertical line, which
+     drew a cross at every junction and read like a wiring diagram. A curve reads as one
+     line branching into two — which is what the picture means. Two borders and a corner
+     radius give a real quarter-circle, so no SVG and no measuring node heights in JS.
+
+     `top` is negative so the vertical part of the elbow starts above the card and overlaps
+     the spine it is leaving; same colour, so the join is seamless. The horizontal part then
+     meets the card 1.5rem down its side, level with the first line of the title — a
+     two-line title does not drag the connector with it. */
+  .roadmap-branch {
+    position: relative;
+  }
+
+  .roadmap-branch::after {
+    content: '';
+    position: absolute;
+    top: -1.75rem;
+    height: 3.25rem;
+    width: 1.75rem;
+    border: 0 solid rgb(0 0 0 / 0.16);
+  }
+
+  .roadmap-branch--left::after {
+    right: -1.75rem;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-bottom-right-radius: 0.9rem;
+  }
+
+  .roadmap-branch--right::after {
+    left: -1.75rem;
+    border-left-width: 2px;
+    border-bottom-width: 2px;
+    border-bottom-left-radius: 0.9rem;
+  }
+
+  /* The first topic under a stage hangs directly below it, so its elbow would double back
+     over the spine it just left. Starting it lower keeps the curve clean. */
+  .roadmap-branch:first-child::after {
+    top: -1rem;
+    height: 2.5rem;
+  }
+}
+
+@media (width >= 48rem) and (prefers-color-scheme: dark) {
+  .roadmap-spine::before {
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .roadmap-branch::after {
+    border-color: rgb(255 255 255 / 0.18);
+  }
+}
+
+/* The detail drawer a roadmap node opens.
+   A right-hand panel rather than a centred modal: the reader is working down a path, and a
+   box in the middle of the screen hides the place they are in. Below sm it takes the full
+   width, because a 30rem panel on a phone is a modal wearing a disguise.
+
+   Built on <dialog> so the browser supplies the top layer, focus trapping, inert background
+   and Escape — the same reason confirm-typed-delete-button.tsx uses one. */
+.roadmap-drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(30rem, 100%);
+  padding: 0;
+  border: none;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.roadmap-drawer::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .roadmap-drawer[open] {
+    animation: roadmap-drawer-in 0.2s ease-out;
+  }
+  .roadmap-drawer[open]::backdrop {
+    animation: roadmap-backdrop-in 0.2s ease-out;
+  }
+}
+
+@keyframes roadmap-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes roadmap-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A table that becomes a stack of cards on a narrow screen — used by the participant list,
+   which a desk reads off a phone at the event and off a laptop everywhere else.
+
+   The alternative was rendering the rows twice, once as cards and once as a table, and
+   hiding one with CSS. That put every participant into the payload twice (1.6 MB of HTML
+   for 178 people) and left interactive controls in the copy that was not on screen, where a
+   click silently does nothing. Restyling one DOM avoids both.
+
+   Below md the cells become blocks and the header row is dropped: with each row rendered as
+   a card, the labels have nothing to line up with, and every cell is self-describing —
+   names are names, a phone number looks like one, statuses are pills. */
+@media (width < 48rem) {
+  .stacked-table,
+  .stacked-table tbody,
+  .stacked-table tr,
+  .stacked-table td {
+    display: block;
+    width: auto;
+  }
+
+  .stacked-table thead {
+    display: none;
+  }
+
+  .stacked-table tr {
+    border: 1px solid var(--color-black-8, rgb(0 0 0 / 0.08));
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* The vertical rhythm comes from the card padding, so the per-cell padding that spaces a
+     table row would only add gaps in the wrong places. */
+  .stacked-table td {
+    padding: 0.25rem 0;
+  }
+}
+
+@media (width < 48rem) and (prefers-color-scheme: dark) {
+  .stacked-table tr {
+    border-color: rgb(255 255 255 / 0.145);
+  }
+}
+
+/* reCAPTCHA v3's floating badge sits over the page on every route once the script loads.
+   Google permits hiding it where the required attribution is shown instead — FooterContact
+   renders that notice beside the form. */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+/* Rendered + edited blog rich-text content. Shared between the public post
+   page (dangerouslySetInnerHTML) and the Tiptap editor's contenteditable
+   area, so what you see while writing matches the published result. */
+.blog-content {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: rgb(63 63 70);
+  /* A pasted URL is one unbreakable "word" and pushes the whole article wider than a
+     phone screen, which scrolls the page sideways. Break it instead. */
+  overflow-wrap: break-word;
+}
+.blog-content p {
+  margin-top: 1.35em;
+}
+.blog-content > *:first-child {
+  margin-top: 0;
+}
+.blog-content h1,
+.blog-content h2,
+.blog-content h3 {
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgb(9 9 11);
+}
+.blog-content h1 {
+  font-size: 1.75em;
+  margin-top: 1.8em;
+  margin-bottom: 0.6em;
+}
+.blog-content h2 {
+  font-size: 1.4em;
+  margin-top: 1.7em;
+  margin-bottom: 0.55em;
+}
+.blog-content h3 {
+  font-size: 1.15em;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+.blog-content ul,
+.blog-content ol {
+  margin-top: 1.35em;
+  padding-left: 1.4em;
+}
+.blog-content ul { list-style: disc; }
+.blog-content ol { list-style: decimal; }
+.blog-content li {
+  padding-left: 0.25em;
+}
+.blog-content li + li {
+  margin-top: 0.4em;
+}
+.blog-content blockquote {
+  margin-top: 1.35em;
+  padding-left: 1.1em;
+  border-left: 3px solid rgb(212 212 216);
+  font-style: italic;
+  color: rgb(82 82 91);
+}
+.blog-content a {
+  color: rgb(37 99 235);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.blog-content img {
+  display: block;
+  margin-top: 1.35em;
+  margin-inline: auto;
+  border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
+}
+.blog-content code {
+  background: rgb(244 244 245);
+  border-radius: 0.25rem;
+  padding: 0.15em 0.4em;
+  font-size: 0.9em;
+}
+.blog-content pre {
+  margin-top: 1em;
+  background: rgb(244 244 245);
+  border-radius: 0.5rem;
+  padding: 0.75em 1em;
+  overflow-x: auto;
+  /* The 1.8 body line-height pulls box-drawing characters apart and breaks any
+     monospace diagram; 1.45 keeps rules and columns joined up. The smaller size lets a
+     wider diagram fit a phone before the horizontal scroll kicks in. */
+  line-height: 1.45;
+  font-size: 0.82em;
+}
+.blog-content pre code {
+  background: none;
+  padding: 0;
+}
+.blog-content hr {
+  margin: 1.5em 0;
+  border-color: rgb(228 228 231);
+}
+
+/* Dark-mode prose colours. These were previously written as `.dark .blog-content`
+   selectors, but nothing in the app ever sets a `dark` class — theming is driven
+   purely by prefers-color-scheme — so those rules never matched and article text
+   kept its light-mode colour on a dark background. */
+@media (prefers-color-scheme: dark) {
+  .blog-content {
+    color: rgb(212 212 216);
+  }
+  .blog-content h1,
+  .blog-content h2,
+  .blog-content h3 {
+    color: rgb(250 250 250);
+  }
+  .blog-content blockquote {
+    border-left-color: rgb(63 63 70);
+    color: rgb(161 161 170);
+  }
+  .blog-content a {
+    color: rgb(96 165 250);
+  }
+  .blog-content code,
+  .blog-content pre {
+    background: rgb(39 39 42);
+  }
+  .blog-content hr {
+    border-color: rgb(63 63 70);
+  }
+}
+
+/* Tiptap placeholder (empty-state hint text in the editor only) */
+.blog-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: rgb(161 161 170);
+  pointer-events: none;
+}
+
+/*
+ * Routes that own the whole phone screen opt out of the site header and footer by
+ * rendering `<BareOnMobile />`. This used to be a client component reading usePathname(),
+ * but that made the pathname part of every render and stopped routes with dynamic
+ * segments from prerendering. Matching on a marker in the page keeps it purely
+ * declarative, and costs no JavaScript.
+ */
+@media (max-width: 639px) {
+  body:has([data-bare-on-mobile]) > header,
+  body:has([data-bare-on-mobile]) > footer {
+    display: none;
+  }
+}
